@@ -1,10 +1,12 @@
-import supabase from './db-client.js';
+import { requireDbClient } from './db-client.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(204).end();
+  const supabase = await requireDbClient(req, res);
+  if (!supabase) return;
 
   try {
     if (req.method === 'GET') {
