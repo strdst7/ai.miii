@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="miiiGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e0f32" />
+      <stop offset="50%" stop-color="#8e72d5" />
+      <stop offset="100%" stop-color="#c4007a" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#miiiGrad)" />
+  <path d="M16 44V22h6.2l5.8 11.5L33.8 22H40v22h-5.4V31.2L29.5 41h-3l-5.1-9.8V44H16zm29.5-16.5h5V44h-5V27.5zm2.5-7.5a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4z" fill="#ffffff"/>
+</svg>
