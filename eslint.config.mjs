@@ -11,5 +11,7 @@ export default defineConfig([
     "next-env.d.ts",
     // Archived copies of earlier versions of the site; not part of the app.
     "miii.ai  rna/**",
+    // Standalone Vite prototype with its own dependencies and tsconfig.
+    "agon-agent_1-2803e1be/**",
   ]),
 ]);
