@@ -1,19 +1,37 @@
 import supabase from './db-client.js';
+import { learningModules as fallbackModules } from './_fallback-data.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'GET' && !supabase) {
+    return res.status(503).json({ error: 'Database is not configured; changes cannot be saved right now.' });
+  }
 
   try {
     if (req.method === 'GET') {
-      const { data, error } = await supabase
-        .from('learning_modules')
-        .select('*')
-        .order('sort_order', { ascending: true });
-      if (error) throw error;
-      return res.status(200).json(data || []);
+      if (supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('learning_modules')
+            .select('*')
+            .order('sort_order', { ascending: true });
+          if (
+            !error &&
+            Array.isArray(data) &&
+            data.length > 0 &&
+            data.every((row) => row && typeof row.code === 'string' && 'deliverable' in row && 'tools_used' in row)
+          ) {
+            return res.status(200).json(data);
+          }
+          if (error) console.error('API /modules: database unavailable, using bundled data:', error.message);
+        } catch (err) {
+          console.error('API /modules: database request failed, using bundled data:', err.message);
+        }
+      }
+      return res.status(200).json(fallbackModules);
     }
     if (req.method === 'POST') {
       const {

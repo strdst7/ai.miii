@@ -1,19 +1,37 @@
 import supabase from './db-client.js';
+import { certificates as fallbackCertificates } from './_fallback-data.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (req.method !== 'GET' && !supabase) {
+    return res.status(503).json({ error: 'Database is not configured; changes cannot be saved right now.' });
+  }
 
   try {
     if (req.method === 'GET') {
-      const { data, error } = await supabase
-        .from('certificates')
-        .select('*')
-        .order('sort_date', { ascending: false });
-      if (error) throw error;
-      return res.status(200).json(data || []);
+      if (supabase) {
+        try {
+          const { data, error } = await supabase
+            .from('certificates')
+            .select('*')
+            .order('sort_date', { ascending: false });
+          if (
+            !error &&
+            Array.isArray(data) &&
+            data.length > 0 &&
+            data.every((row) => row && 'verification_status' in row && 'is_latest' in row && 'credential_url' in row)
+          ) {
+            return res.status(200).json(data);
+          }
+          if (error) console.error('API /certificates: database unavailable, using bundled data:', error.message);
+        } catch (err) {
+          console.error('API /certificates: database request failed, using bundled data:', err.message);
+        }
+      }
+      return res.status(200).json(fallbackCertificates);
     }
     if (req.method === 'POST') {
       const {
